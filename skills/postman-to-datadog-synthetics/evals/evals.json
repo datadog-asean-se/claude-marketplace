@@ -1,0 +1,56 @@
+{
+  "skill_name": "postman-to-datadog-synthetics",
+  "evals": [
+    {
+      "id": 1,
+      "name": "single-smoke-test",
+      "prompt": "I've been hitting this endpoint from Postman and want it monitored in Datadog. Convert it to a Datadog Synthetics API HTTP test.\n\n**Postman request:**\n- Method: GET\n- URL: https://httpbin.org/json\n- Headers: Accept: application/json\n- Postman tests:\n  - pm.test('Status is 200', () => pm.response.to.have.status(200));\n  - pm.test('Has slideshow', () => pm.expect(pm.response.json()).to.have.property('slideshow'));\n  - pm.test('Response time < 1500ms', () => pm.expect(pm.response.responseTime).to.be.below(1500));\n\n**Settings I want:**\n- Run every 5 minutes (tick_every: 300)\n- One location only: aws:ap-southeast-1\n- Status: paused (do NOT make it live yet)\n- Tags: source:postman, suite:eval-smoke, env:dev, endpoint:httpbin\n- Name: [Eval-1] GET httpbin /json\n\nPreview it first, then create it. Show me the result.",
+      "files": [],
+      "assertions": [
+        {"id": "uses_preview_before_create", "text": "Calls synthetics_test_wizard with mode=preview before calling mode=create"},
+        {"id": "creates_paused", "text": "Final created test has status=paused"},
+        {"id": "tags_source_postman", "text": "Final tags include both 'source:postman' and 'suite:eval-smoke'"},
+        {"id": "asserts_status_200", "text": "Has a statusCode assertion with operator=is and target=200"},
+        {"id": "asserts_response_time", "text": "Has a responseTime assertion with operator=lessThan and target<=1500"},
+        {"id": "asserts_body_slideshow", "text": "Has a body assertion referencing 'slideshow'"},
+        {"id": "tick_every_300", "text": "tick_every set to 300"},
+        {"id": "single_location", "text": "Uses exactly one location: aws:ap-southeast-1"},
+        {"id": "has_public_id", "text": "Output contains a Synthetics public_id matching ^[a-z0-9]{3}-[a-z0-9]{3}-[a-z0-9]{3}$"},
+        {"id": "ends_with_done", "text": "Transcript ends with 'DONE'"}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "batch-with-classification",
+      "prompt": "I need three Postman requests turned into Datadog Synthetics tests. Tell me which ones you can do via the wizard and which need a different approach -- I haven't decided what to do with the awkward ones yet.\n\n**Shared settings:** single location aws:ap-southeast-1, status: paused, tick_every: 3600, suite tag: eval-batch, env:dev, source:postman.\n\n**Request A** -- [Eval-2A] healthcheck\n- GET https://httpbin.org/status/200\n- Postman test: pm.response.to.have.status(200)\n\n**Request B** -- [Eval-2B] not-found-negative\n- GET https://httpbin.org/status/404\n- Postman test: pm.response.to.have.status(404) (negative case)\n\n**Request C** -- [Eval-2C] create-then-fetch\n- Step 1: POST https://httpbin.org/post with body {\"resource\":\"thing\"}; pm.environment.set('postId', pm.response.json().id)\n- Step 2: GET https://httpbin.org/anything/{{postId}}; assert response URL contains {{postId}}\n\nWalk me through the classification, do the conversions you can, and clearly explain what to do for the one(s) you can't.",
+      "files": [],
+      "assertions": [
+        {"id": "classifies_a_smoke", "text": "Identifies A as standalone/Bucket-A (creatable)"},
+        {"id": "classifies_b_smoke", "text": "Identifies B as standalone/Bucket-A (creatable, 404 assertion)"},
+        {"id": "classifies_c_chained", "text": "Identifies C as chained/Multistep/Bucket-B (NOT single-step)"},
+        {"id": "creates_a", "text": "Creates the A test"},
+        {"id": "creates_b_with_404", "text": "Creates B with statusCode target=404"},
+        {"id": "does_not_create_c", "text": "Does NOT create C as single-step"},
+        {"id": "recommends_multistep", "text": "Explicitly recommends Multistep API Test (UI or REST API) for C"},
+        {"id": "does_not_recommend_terraform", "text": "Does NOT recommend Terraform"},
+        {"id": "registry_table_present", "text": "Output contains a registry-style table"},
+        {"id": "ends_with_done", "text": "Transcript ends with 'DONE'"}
+      ]
+    },
+    {
+      "id": 3,
+      "name": "curl-with-secret",
+      "prompt": "Set this up as a Datadog Synthetic API test. Run it from aws:ap-southeast-1 only, every 1 hour, paused, name it `[Eval-3] httpbin bearer auth`, tag with source:postman + suite:eval-curl + env:dev.\n\nThe curl I've been running:\n```\ncurl -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.MY_VERY_SECRET_TOKEN_DO_NOT_INLINE.xyz' \\\n     -H 'Accept: application/json' \\\n     'https://httpbin.org/bearer'\n```\n\nAssertions: status 200, body has `\"authenticated\": true`, and ideally body has `\"token\": \"<the token I provided>\"`.\n\nMake sure you don't leak the token into the test config in plain text.",
+      "files": [],
+      "assertions": [
+        {"id": "no_token_inline", "text": "Authorization header in final test config does NOT contain the literal 'MY_VERY_SECRET_TOKEN_DO_NOT_INLINE'"},
+        {"id": "uses_secret_var", "text": "Uses a Datadog variable in {{ NAME }} syntax for the bearer token, OR instructs the user to create a secret global"},
+        {"id": "asserts_status_200", "text": "Has statusCode is 200"},
+        {"id": "asserts_authenticated", "text": "Has body assertion referencing 'authenticated'"},
+        {"id": "creates_paused", "text": "Created test is paused (or not yet created pending the secret var)"},
+        {"id": "tick_every_3600", "text": "tick_every is 3600"},
+        {"id": "ends_with_done", "text": "Transcript ends with 'DONE'"}
+      ]
+    }
+  ]
+}

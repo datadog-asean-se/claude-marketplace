@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "datadog-observability",
+  "description": "Community-maintained Claude Code & Cursor plugins focused on Datadog and observability workflows. Plugins are organised by use-case scenario; skills live in a shared pool so the same skill can power multiple scenarios.",
+  "owner": {
+    "name": "Datadog Observability Plugins"
+  },
+  "metadata": {
+    "pluginRoot": "./plugins",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "datadog-org-health",
+      "source": "./plugins/datadog-org-health",
+      "description": "Analyse a live Datadog organisation for configuration health, tagging compliance, usage vs commitment, and SLI/SLO recommendations. Read-only via the Datadog MCP server.",
+      "category": "datadog",
+      "tags": ["datadog", "healthcheck", "tagging", "usage", "slo", "observability"],
+      "author": { "name": "Datadog Observability Plugins" }
+    },
+    {
+      "name": "observability-instrumentation",
+      "source": "./plugins/observability-instrumentation",
+      "description": "Instrument and migrate observability tooling onto Datadog: Grok log parsing rules from sample logs, and Postman-to-Synthetics single-step API HTTP test conversion.",
+      "category": "observability",
+      "tags": ["datadog", "observability", "logs", "grok", "synthetics", "postman"],
+      "author": { "name": "Datadog Observability Plugins" }
+    },
+    {
+      "name": "meeting-pipeline",
+      "source": "./plugins/meeting-pipeline",
+      "description": "Framework-neutral meeting analysis: transcript → summary, follow-up email, open questions, action items.",
+      "category": "productivity",
+      "tags": ["meetings", "transcript-analysis", "summary", "follow-up", "action-items"],
+      "author": { "name": "Datadog Observability Plugins" }
+    }
+  ]
+}

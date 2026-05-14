@@ -1,0 +1,9 @@
+{
+  "name": "observability-instrumentation",
+  "description": "Instrument and migrate observability tooling onto Datadog: generate Grok log parsing rules from sample logs, and convert Postman collections / requests into Datadog Synthetics single-step API HTTP tests.",
+  "version": "0.1.0",
+  "author": { "name": "Datadog Observability Plugins" },
+  "homepage": "https://github.com/datadog-asean-se/claude-marketplace",
+  "license": "Apache-2.0",
+  "keywords": ["datadog", "observability", "logs", "grok", "synthetics", "postman"]
+}

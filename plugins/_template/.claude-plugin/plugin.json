@@ -1,0 +1,11 @@
+{
+  "name": "_template",
+  "description": "Starter template — copy this folder, rename it, and replace skill files with your own.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Your Name"
+  },
+  "homepage": "https://github.com/datadog-asean-se/claude-marketplace",
+  "license": "Apache-2.0",
+  "keywords": ["datadog", "template"]
+}

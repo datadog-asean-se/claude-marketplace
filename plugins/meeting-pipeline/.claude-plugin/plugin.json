@@ -1,0 +1,9 @@
+{
+  "name": "meeting-pipeline",
+  "description": "Framework-neutral meeting analysis: turn a transcript or set of notes into a structured summary, follow-up email draft, open-questions list, and action-item tracker. No vendor or methodology assumptions.",
+  "version": "0.1.0",
+  "author": { "name": "Datadog Observability Plugins" },
+  "homepage": "https://github.com/datadog-asean-se/claude-marketplace",
+  "license": "Apache-2.0",
+  "keywords": ["meetings", "transcript-analysis", "summary", "follow-up", "action-items"]
+}

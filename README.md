@@ -1,104 +1,102 @@
-# Datadog ASEAN SE Claude Marketplace
+# Datadog Observability — Claude Code Marketplace
 
-Welcome to the unofficial Datadog ASEAN SE Claude Marketplace. This repository is a centralized hub for Claude Code plugins and skills developed by our regional SE team to automate workflows and enhance technical delivery.
+A community-maintained marketplace of Claude Code (and Cursor-compatible) plugins focused on **Datadog and observability** workflows. Plugins are bundled by **use-case scenario**, sourced from a single shared pool of skills so one skill can power multiple scenarios without duplication.
 
-## How to Use
-
-To add this marketplace to your local Claude Code instance:
-
-1. **Register the Marketplace:**
-   ```bash
-   /plugin marketplace add https://github.com/datadog-asean-se/claude-marketplace
-   ```
-
-2. **Install an SE Plugin:**
-   Identify the nickname of the SE whose tool you want to use (e.g., `jekbao`):
-   ```bash
-   /plugin install [nickname]
-   ```
+> Community project. Not affiliated with or maintained by Datadog Inc.
 
 ---
 
-## Contribution Rule: The Nickname Standard
+## Install
 
-To maintain clear ownership and prevent naming collisions, we follow one strict rule: **Your plugin folder must be named after your nickname.**
+### 1. Add the marketplace
 
-* **Correct:** `/jekbao/` (Top-level folder)
-* **Correct:** `/nuttee/` (Top-level folder)
-* **Incorrect:** `/my-plugin/` or `/plugins/jekbao/`
+```bash
+/plugin marketplace add datadog-asean-se/claude-marketplace
+```
+
+### 2. Install a scenario plugin
+
+```bash
+/plugin install <plugin-name>@datadog-observability
+```
+
+For example:
+
+```bash
+/plugin install datadog-org-health@datadog-observability
+```
+
+### 3. Update later
+
+```bash
+/plugin marketplace update datadog-observability
+```
 
 ---
 
-## Repository Structure
+## Available scenarios (v0.1.0)
 
-The repository uses a flat structure where each SE has their own dedicated workspace at the root:
+| Scenario plugin | Use case | Skills bundled |
+|---|---|---|
+| `datadog-org-health` | Analyse a live Datadog org (config health, tagging, usage, SLI/SLO) | `datadog-healthcheck`, `datadog-tagging-strategy`, `datadog-usage-analysis`, `datadog-sli-slo-analysis` |
+| `observability-instrumentation` | Instrument apps / migrate observability tooling onto Datadog | `datadog-log-parsing`, `postman-to-datadog-synthetics` |
+| `meeting-pipeline` | Framework-neutral meeting analysis | `customer-meeting-analysis` |
+
+The canonical catalog lives in [`.claude-plugin/marketplace.json`](./.claude-plugin/marketplace.json).
+
+---
+
+## Repository structure
 
 ```text
 .
-├── marketplace.json        # The global registry
-├── jekbao/                 # Top-level plugin folder for jekbao
-│   ├── plugin.json         # Manifest (ID, Name, Version)
-│   └── skills/             # Your Claude logic/prompts
-│       └── log-parser/
-│           └── README.md   # Skill instructions
-└── nuttee/                 # Top-level plugin folder for nuttee
-    ├── plugin.json
-    └── ...
+├── .claude-plugin/
+│   └── marketplace.json          # Catalog manifest (Claude Code spec)
+├── skills/                       # Single source of truth — every skill lives here exactly once
+│   ├── datadog-log-parsing/SKILL.md
+│   ├── datadog-healthcheck/SKILL.md
+│   └── ...
+├── plugins/                      # Scenario plugins — symlink the skills they need
+│   ├── _template/
+│   ├── datadog-org-health/
+│   │   ├── .claude-plugin/plugin.json
+│   │   └── skills/
+│   │       ├── datadog-healthcheck       -> ../../../skills/datadog-healthcheck
+│   │       ├── datadog-tagging-strategy  -> ../../../skills/datadog-tagging-strategy
+│   │       ├── datadog-usage-analysis    -> ../../../skills/datadog-usage-analysis
+│   │       └── datadog-sli-slo-analysis  -> ../../../skills/datadog-sli-slo-analysis
+│   ├── observability-instrumentation/
+│   └── meeting-pipeline/
+├── CONTRIBUTING.md
+├── LICENSE
+└── README.md
 ```
+
+### Why symlinks?
+
+Claude Code copies each plugin into `~/.claude/plugins/cache/` at install time. Files outside the plugin directory are **not** copied, but **symlinks pointing inside the repo are followed during the copy** (per the [official docs](https://docs.claude.com/en/docs/claude-code/plugin-marketplaces)). So a single edit to `skills/datadog-log-parsing/SKILL.md` propagates to every scenario plugin that links it.
+
+This layout follows the [official Claude Code plugin marketplace spec](https://docs.claude.com/en/docs/claude-code/plugin-marketplaces). The same skill files also work in Cursor when placed under a project's `.cursor/skills/` directory.
 
 ---
 
-## How to Contribute
+## Contributing
 
-### 1. Workspace Setup
-* Fork this repository and clone it to your machine.
-* Create a branch: `git checkout -b add-[nickname]-plugin`
+See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for the full workflow. Short version:
 
-### 2. Create Your Top-Level Folder
-Create your folder directly in the root of the project:
-```bash
-mkdir -p [nickname]/skills/[your-skill-name]
-```
-
-### 3. Define the Manifest (plugin.json)
-Create `[nickname]/plugin.json`. Ensure the `id` matches your folder name:
-```json
-{
-  "id": "jekbao",
-  "name": "jekbao's SE Toolkit",
-  "version": "1.0.0",
-  "description": "Custom Datadog automation for ASEAN SEs."
-}
-```
-
-### 4. Create Your Skill
-Inside `[nickname]/skills/[skill-name]/README.md`, define the instructions for Claude. This is what Claude reads to understand how to execute your automation.
-
-### 5. Register in marketplace.json
-Update the `marketplace.json` file in the root directory:
-```json
-{
-  "plugins": [
-    {
-      "id": "jekbao",
-      "path": "jekbao"
-    },
-    {
-      "id": "nuttee",
-      "path": "nuttee"
-    }
-  ]
-}
-```
-
-### 6. Submit
-* Commit: `git commit -m "feat: add [nickname] to marketplace"`
-* Push and open a Pull Request.
+1. Add (or update) the skill under `skills/<skill-name>/SKILL.md`.
+2. Symlink it into one or more scenario plugins: `ln -s ../../../skills/<skill-name> plugins/<plugin-name>/skills/<skill-name>`.
+3. If you need a brand-new scenario, `cp -R plugins/_template plugins/<new-scenario>` and edit `plugin.json`.
+4. Register the scenario in `.claude-plugin/marketplace.json` (only if it's new).
+5. Validate: `claude plugin validate .` (or `/plugin validate .`).
+6. Open a PR.
 
 ---
 
 ## Guidelines
-* **No Secrets:** Do not commit Datadog API keys or client secrets. Use environment variables.
-* **Documentation:** Keep your Skill READMEs updated so other SEs know how to use your tools.
-* **Testing:** Test your plugin locally with `/plugin install ./[nickname]` before submitting your PR.
 
+- **No secrets.** Never commit API keys, OAuth tokens, customer data, or private URLs. Read secrets from environment variables at runtime.
+- **Public-safe content only.** Strip company-internal names, customer-specific notes, and personal config paths before publishing.
+- **Document triggers clearly.** The SKILL.md frontmatter `description` field is the only thing the model sees when deciding to invoke the skill — list the verbs and phrases that should activate it.
+- **Pin author and license.** Every `plugin.json` should set `author`, `license` (default `Apache-2.0`), and `keywords`.
+- **One source of truth.** Edit skills only in `skills/`. Never duplicate a skill into a plugin folder — always symlink.

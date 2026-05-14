@@ -1,0 +1,9 @@
+{
+  "name": "datadog-org-health",
+  "description": "Analyse a live Datadog organisation for configuration health, tagging compliance, usage vs commitment, and SLI/SLO recommendations. Read-only via the Datadog MCP server.",
+  "version": "0.1.0",
+  "author": { "name": "Datadog Observability Plugins" },
+  "homepage": "https://github.com/datadog-asean-se/claude-marketplace",
+  "license": "Apache-2.0",
+  "keywords": ["datadog", "healthcheck", "tagging", "usage", "slo", "observability"]
+}
